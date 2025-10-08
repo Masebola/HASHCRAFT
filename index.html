@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HashCraft: Cryptographic Playground</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-pink-600 bg-clip-text text-transparent">HashCraft</h1>
+            <p class="text-xl text-gray-300">Explore cryptographic hash functions visually</p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+            <!-- Hash Function Demo -->
+            <div class="bg-gray-800 rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 text-purple-300">
+                    <i data-feather="hash" class="inline mr-2"></i> Custom Hash Function
+                </h2>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Enter your message:</label>
+                    <input type="text" id="messageInput" class="w-full bg-gray-700 rounded px-4 py-2 text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Type something...">
+                </div>
+                <button id="hashBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition flex items-center">
+                    <i data-feather="zap" class="mr-2"></i> Generate Hash
+                </button>
+                <div class="mt-6">
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <p class="text-gray-400 text-sm mb-1">Hash Output (Hex):</p>
+                        <p id="hashOutput" class="text-purple-300 font-mono break-all">Your hash will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Birthday Paradox Simulator -->
+            <div class="bg-gray-800 rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 text-blue-300">
+                    <i data-feather="pie-chart" class="inline mr-2"></i> Birthday Paradox
+                </h2>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Hash Space Size (bits):</label>
+                    <select id="bitsInput" class="w-full bg-gray-700 rounded px-4 py-2 text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="4">4-bit (16 possible hashes)</option>
+                        <option value="8">8-bit (256 possible hashes)</option>
+                        <option value="16" selected>16-bit (65,536 possible hashes)</option>
+                        <option value="24">24-bit (16.7 million possible hashes)</option>
+                    </select>
+                </div>
+                <button id="simulateBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition flex items-center">
+                    <i data-feather="play" class="mr-2"></i> Simulate Collisions
+                </button>
+                <div class="mt-6">
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <p id="paradoxResult" class="text-blue-300">Probability of collision will be calculated here</p>
+                        <div class="h-4 bg-gray-600 rounded-full mt-3">
+                            <div id="probabilityBar" class="h-full bg-blue-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-xl p-6 shadow-lg mb-12">
+            <h2 class="text-2xl font-semibold mb-4 text-green-300">
+                <i data-feather="shield" class="inline mr-2"></i> Differential Cryptanalysis
+            </h2>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Original Message:</label>
+                <input type="text" id="originalMessage" class="w-full bg-gray-700 rounded px-4 py-2 text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500" value="Hello">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2">Modified Message:</label>
+                <input type="text" id="modifiedMessage" class="w-full bg-gray-700 rounded px-4 py-2 text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500" value="hello">
+            </div>
+            <button id="analyzeBtn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition flex items-center">
+                <i data-feather="activity" class="mr-2"></i> Analyze Differences
+            </button>
+            <div class="mt-6 grid md:grid-cols-2 gap-4">
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <p class="text-gray-400 text-sm mb-1">Original Hash:</p>
+                    <p id="originalHash" class="text-green-300 font-mono"></p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <p class="text-gray-400 text-sm mb-1">Modified Hash:</p>
+                    <p id="modifiedHash" class="text-green-300 font-mono"></p>
+                </div>
+            </div>
+            <div class="mt-4 bg-gray-700 p-4 rounded-lg">
+                <p class="text-gray-400 text-sm mb-1">Bit Differences:</p>
+                <p id="bitDiff" class="text-green-300 font-mono"></p>
+            </div>
+        </div>
+
+        <div class="text-center text-gray-400 text-sm">
+            <p>Learn more about cryptographic hash functions in the explanation.md file</p>
+        </div>
+    </div>
+    <script>
+        // Simple hash function (for demonstration purposes)
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            return (hash >>> 0).toString(16); // Convert to unsigned and hex
+        }
+
+        // Custom hash function demo
+        document.getElementById('hashBtn').addEventListener('click', function() {
+            const message = document.getElementById('messageInput').value;
+            const hash = simpleHash(message);
+            document.getElementById('hashOutput').textContent = hash;
+        });
+        // Birthday Paradox simulation
+        document.getElementById('simulateBtn').addEventListener('click', function() {
+            const bits = parseInt(document.getElementById('bitsInput').value);
+            const hashSpace = Math.pow(2, bits);
+            
+            // Calculate appropriate number of hashes based on hash space
+            // Using the birthday attack approximation: n ≈ √(2 * hashSpace * ln(1/(1-p)))
+            // For p = 0.5, n ≈ 1.1774 * √(hashSpace)
+            const n = Math.ceil(1.1774 * Math.sqrt(hashSpace));
+            
+            // Birthday paradox calculation
+            let probability = 0;
+            let p = 1;
+            
+            for (let i = 1; i < n; i++) {
+                p *= (hashSpace - i) / hashSpace;
+            }
+            probability = 1 - p;
+            
+            const percentage = Math.min(probability * 100, 100);
+            
+            document.getElementById('probabilityBar').style.width = percentage + '%';
+            document.getElementById('paradoxResult').textContent = 
+                `Probability of collision: ${percentage.toFixed(2)}% (for ${n.toLocaleString()} hashes in ${hashSpace.toLocaleString()} possible hashes)`;
+        });
+// Differential cryptanalysis
+        document.getElementById('analyzeBtn').addEventListener('click', function() {
+            const original = document.getElementById('originalMessage').value;
+            const modified = document.getElementById('modifiedMessage').value;
+            
+            const hash1 = simpleHash(original);
+            const hash2 = simpleHash(modified);
+            
+            document.getElementById('originalHash').textContent = hash1;
+            document.getElementById('modifiedHash').textContent = hash2;
+            
+            // Calculate bit differences
+            const hex1 = BigInt('0x' + hash1);
+            const hex2 = BigInt('0x' + hash2);
+            const xor = hex1 ^ hex2;
+            const bitDiff = xor.toString(2).split('1').length - 1;
+            
+            document.getElementById('bitDiff').textContent = 
+                `${bitDiff} bits differ out of ${hash1.length * 4} total bits`;
+        });
+
+        // Initialize with default values
+        document.getElementById('analyzeBtn').click();
+    </script>
+    <script>feather.replace();</script>
+</body>
+</html>
