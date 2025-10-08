@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HashCraft: Cryptographic Playground</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
-    <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen">
     <div class="container mx-auto px-4 py-12">
@@ -122,28 +120,29 @@
         document.getElementById('simulateBtn').addEventListener('click', function() {
             const bits = parseInt(document.getElementById('bitsInput').value);
             const hashSpace = Math.pow(2, bits);
-            
+
             // Calculate appropriate number of hashes based on hash space
             // Using the birthday attack approximation: n ≈ √(2 * hashSpace * ln(1/(1-p)))
             // For p = 0.5, n ≈ 1.1774 * √(hashSpace)
             const n = Math.ceil(1.1774 * Math.sqrt(hashSpace));
-            
+
             // Birthday paradox calculation
             let probability = 0;
             let p = 1;
-            
+
             for (let i = 1; i < n; i++) {
                 p *= (hashSpace - i) / hashSpace;
             }
             probability = 1 - p;
-            
+
             const percentage = Math.min(probability * 100, 100);
-            
+
             document.getElementById('probabilityBar').style.width = percentage + '%';
-            document.getElementById('paradoxResult').textContent = 
+            document.getElementById('paradoxResult').textContent =
                 `Probability of collision: ${percentage.toFixed(2)}% (for ${n.toLocaleString()} hashes in ${hashSpace.toLocaleString()} possible hashes)`;
         });
-// Differential cryptanalysis
+
+        // Differential cryptanalysis
         document.getElementById('analyzeBtn').addEventListener('click', function() {
             const original = document.getElementById('originalMessage').value;
             const modified = document.getElementById('modifiedMessage').value;
